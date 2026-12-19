@@ -20,7 +20,7 @@ public class MainActivity extends Activity {
     static final int AMBER=Color.rgb(245,197,24), TEXT=Color.rgb(245,245,245), MUTED=Color.rgb(160,160,168);
     private ImageView image; private TextView amount, hint;
     private GrainSlider slider; private Button[] sizeButtons=new Button[3], presetButtons=new Button[3];
-    private Bitmap original, rendered, previewSrc;
+    private Bitmap original, rendered, previewSrc; private boolean isSample=true;
     private long seed=42L; private int grainSize=2, activePreset=-1;
     private final AtomicInteger renderGen=new AtomicInteger();
     private final ExecutorService exec=Executors.newSingleThreadExecutor();
@@ -50,16 +50,17 @@ public class MainActivity extends Activity {
         image=new ImageView(this); image.setScaleType(ImageView.ScaleType.CENTER_CROP);
         image.setLayoutParams(new FrameLayout.LayoutParams(-1,-1));
         image.setContentDescription("Photo with film grain applied. Press and hold to see the original.");
-        hint=text("Hold photo to compare",12,Color.WHITE,true);
+        hint=text("Sample photo - tap to pick yours",12,Color.WHITE,true);
         hint.setBackground(round(Color.argb(150,0,0,0),99)); hint.setPadding(dp(12),dp(6),dp(12),dp(6));
         FrameLayout.LayoutParams hp=new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
         hp.bottomMargin=dp(14); hint.setLayoutParams(hp);
         frame.addView(image); frame.addView(hint); root.addView(frame);
         image.setOnTouchListener((v,e)->{
             if(original==null) return false;
+            if(isSample && e.getAction()==MotionEvent.ACTION_UP){pick();return true;}
             if(e.getAction()==MotionEvent.ACTION_DOWN){image.setImageBitmap(original);hint.setText("Original");return true;}
             if(e.getAction()==MotionEvent.ACTION_UP||e.getAction()==MotionEvent.ACTION_CANCEL){
-                if(rendered!=null)image.setImageBitmap(rendered);hint.setText("Hold photo to compare");return true;}
+                if(rendered!=null)image.setImageBitmap(rendered);hint.setText(isSample?"Sample photo - tap to pick yours":"Hold photo to compare");return true;}
             return false;
         });
 
@@ -163,7 +164,7 @@ public class MainActivity extends Activity {
             if(bmp==null)throw new IOException("decode");
             if(rot!=0){Matrix m=new Matrix();m.postRotate(rot);bmp=Bitmap.createBitmap(bmp,0,0,bmp.getWidth(),bmp.getHeight(),m,true);}
             Bitmap scaled=scale(bmp,2048);
-            ui.post(()->{setOriginal(scaled);toast("Photo loaded");});
+            ui.post(()->{isSample=false;hint.setText("Hold photo to compare");setOriginal(scaled);toast("Photo loaded");});
         }catch(Exception e){ui.post(()->toast("Could not open that photo"));}});
     }
     private Bitmap scale(Bitmap b,int max){
@@ -193,7 +194,7 @@ public class MainActivity extends Activity {
         Bitmap bmp=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888); bmp.setPixels(out,0,w,0,0,w,h); return bmp;
     }
     private void save(boolean share){
-        if(original==null){toast("Pick a photo first");return;}
+        if(original==null||isSample){toast("Pick a photo first");pick();return;}
         toast(share?"Preparing share...":"Saving...");
         exec.execute(()->{try{
             Bitmap bmp=fullRender();

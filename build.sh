@@ -10,7 +10,7 @@ rm -rf build && mkdir -p build/gen build/classes build/dex apk
 find app/src/main/java build/gen -name '*.java' > build/sources.txt
 javac -source 17 -target 17 -classpath "$AJ" -d build/classes @build/sources.txt
 "$BT/d8" --lib "$AJ" --min-api 26 --output build/dex $(find build/classes -name '*.class')
-cd build && zip -q unsigned.apk dex/classes.dex && cd ..
+cd build/dex && zip -q ../unsigned.apk classes.dex && cd ../..
 "$BT/zipalign" -f 4 build/unsigned.apk build/aligned.apk
 if [ ! -f grain-release.jks ]; then
   keytool -genkeypair -keystore grain-release.jks -alias grain -keyalg RSA -keysize 2048 -validity 10000 -storepass grainphoto -keypass grainphoto -dname "CN=Dane Dobre, O=Grain, C=AU" >/dev/null

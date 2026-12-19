@@ -14,7 +14,7 @@ Pick a photo. Choose Fine, Medium or Coarse grain. Slide from a little to a lot.
 - One big smooth intensity slider, hold photo to compare the original
 - Film-like grain: lives in shadows and midtones, highlights protected
 - Shuffle for a fresh grain pattern, remembers your last settings
-- Full-resolution save to your gallery or share instantly, no watermark
+- High-resolution save (up to 4096px) to your gallery or share instantly, no watermark
 - No ads. No subscription. No account.
 - Works offline. Your photos never leave your device.
 

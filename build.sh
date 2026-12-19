@@ -8,8 +8,8 @@ export PATH="$JAVA_HOME/bin:$PATH"
 SDK="${ANDROID_HOME:-$HOME/Android/sdk}"
 BT="$SDK/build-tools/34.0.0"
 AJ="$SDK/platforms/android-34/android.jar"
-VERSION_CODE=4
-VERSION_NAME=1.1.1
+VERSION_CODE=5
+VERSION_NAME=1.1.2
 rm -rf build && mkdir -p build/gen build/classes build/dex apk
 "$BT/aapt2" compile --dir app/src/main/res -o build/res.zip
 # aapt2 standalone needs package= (Gradle injects it from namespace)

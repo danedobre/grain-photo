@@ -27,7 +27,7 @@ def text_w(draw, t, sp, bold=True):
     return draw.textlength(t, font=font(sp, bold)) / S
 
 
-def fit_sp(draw, t, avail_dp, hi=15, lo=11):
+def fit_sp(draw, t, avail_dp, hi=15, lo=9):
     sp = hi
     while sp > lo and text_w(draw, t, sp) > avail_dp:
         sp -= 0.5
@@ -50,7 +50,10 @@ def qa_widths():
         for row in SEGMENTS:
             for name in row:
                 fit_sp(d, name, seg_inner / 3 - 8)
-        print(f"QA width {w}dp: all button/segment labels fit")
+        for name, weight in ACTIONS:  # large font scale 1.3 model
+            bw = inner * weight / total_w - 6
+            fit_sp(d, name, (bw - 8) / 1.3)
+        print(f"QA width {w}dp (+fontScale 1.3 actions): all labels fit")
 
 
 def rr(d, box, r, fill):

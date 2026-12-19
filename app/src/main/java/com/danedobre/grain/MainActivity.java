@@ -111,7 +111,7 @@ public class MainActivity extends Activity {
             b.setText(names[i]); b.setAllCaps(false); b.setTextSize(15); b.setTypeface(Typeface.DEFAULT_BOLD);
             b.setStateListAnimator(null); b.setElevation(0);
             b.setMinWidth(0); b.setMinimumWidth(0); b.setPadding(dp(4),0,dp(4),0); b.setSingleLine(true);
-            b.setAutoSizeTextTypeUniformWithConfiguration(11,15,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+            b.setAutoSizeTextTypeUniformWithConfiguration(9,15,1,android.util.TypedValue.COMPLEX_UNIT_SP);
             b.setLayoutParams(new LinearLayout.LayoutParams(0,-1,1f));
             b.setOnClickListener(v->onPick.accept(idx)); btns[i]=b; seg.addView(b);}
         updateSeg(btns,selected); return seg;
@@ -124,7 +124,7 @@ public class MainActivity extends Activity {
         Button b=new Button(this); b.setText(t); b.setAllCaps(false); b.setTextSize(15);
         b.setTypeface(Typeface.DEFAULT_BOLD); b.setStateListAnimator(null); b.setElevation(0);
         b.setMinWidth(0); b.setMinimumWidth(0); b.setPadding(dp(4),0,dp(4),0); b.setSingleLine(true);
-        b.setAutoSizeTextTypeUniformWithConfiguration(11,15,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        b.setAutoSizeTextTypeUniformWithConfiguration(9,15,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         b.setTextColor(primary?Color.BLACK:TEXT);
         b.setBackground(round(primary?AMBER:CARD2,99));
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(compact?52:56),weight);
@@ -175,9 +175,9 @@ public class MainActivity extends Activity {
         try(InputStream in=getContentResolver().openInputStream(uri)){
             ExifInterface ex=new ExifInterface(in);
             int o=ex.getAttributeInt(ExifInterface.TAG_ORIENTATION,ExifInterface.ORIENTATION_NORMAL);
-            rot=o==ExifInterface.ORIENTATION_ROTATE_90||o==ExifInterface.ORIENTATION_TRANSPOSE?90
+            rot=o==ExifInterface.ORIENTATION_ROTATE_90?90
                :o==ExifInterface.ORIENTATION_ROTATE_180?180
-               :o==ExifInterface.ORIENTATION_ROTATE_270||o==ExifInterface.ORIENTATION_TRANSVERSE?270:0;
+               :o==ExifInterface.ORIENTATION_ROTATE_270||o==ExifInterface.ORIENTATION_TRANSPOSE||o==ExifInterface.ORIENTATION_TRANSVERSE?270:0;
             flipH=o==ExifInterface.ORIENTATION_FLIP_HORIZONTAL||o==ExifInterface.ORIENTATION_TRANSPOSE;
             flipV=o==ExifInterface.ORIENTATION_FLIP_VERTICAL||o==ExifInterface.ORIENTATION_TRANSVERSE;
         }catch(Exception ignored){}
@@ -185,7 +185,7 @@ public class MainActivity extends Activity {
         try(InputStream in=getContentResolver().openInputStream(uri)){BitmapFactory.decodeStream(in,null,bounds);}
         if(bounds.outWidth<=0)throw new IOException("decode");
         int sample=1;
-        while(Math.max(bounds.outWidth,bounds.outHeight)/(sample*2)>=maxDim)sample*=2;
+        while(Math.max(bounds.outWidth,bounds.outHeight)/sample>maxDim*3/2)sample*=2;
         BitmapFactory.Options opts=new BitmapFactory.Options(); opts.inSampleSize=sample;
         Bitmap bmp;
         try(InputStream in=getContentResolver().openInputStream(uri)){bmp=BitmapFactory.decodeStream(in,null,opts);}
@@ -248,8 +248,13 @@ public class MainActivity extends Activity {
                 if(!dir.exists()&&!dir.mkdirs())throw new IOException("mkdir");
                 File f=new File(dir,name);
                 try(OutputStream out=new FileOutputStream(f)){bmp.compress(Bitmap.CompressFormat.JPEG,95,out);}
-                uri=Uri.fromFile(f);
-                MediaScannerConnection.scanFile(this,new String[]{f.getAbsolutePath()},new String[]{"image/jpeg"},null);
+                ContentValues v=new ContentValues();
+                v.put(MediaStore.Images.Media.DISPLAY_NAME,name);
+                v.put(MediaStore.Images.Media.MIME_TYPE,"image/jpeg");
+                v.put(MediaStore.Images.Media.DATA,f.getAbsolutePath());
+                uri=getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,v);
+                if(uri==null){MediaScannerConnection.scanFile(this,new String[]{f.getAbsolutePath()},new String[]{"image/jpeg"},null);
+                    throw new IOException("insert");}
             }
             Uri outUri=uri;
             ui.post(()->{haptic();
@@ -288,8 +293,23 @@ public class MainActivity extends Activity {
         public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info){
             super.onInitializeAccessibilityNodeInfo(info);
             info.setClassName("android.widget.SeekBar");
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS);
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD);
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD);
             info.setRangeInfo(AccessibilityNodeInfo.RangeInfo.obtain(
                 AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_INT,0,100,value));
+        }
+        public boolean performAccessibilityAction(int action,Bundle args){
+            int v=value;
+            if(action==AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)v=Math.min(100,value+5);
+            else if(action==AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)v=Math.max(0,value-5);
+            else if(action==AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.getId()&&args!=null)
+                v=Math.round(args.getFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE,value));
+            else return super.performAccessibilityAction(action,args);
+            v=Math.max(0,Math.min(100,v));
+            if(v!=value){value=v;invalidate();if(listener!=null)listener.onValue(v,true);
+                sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_SELECTED);}
+            return true;
         }
         public boolean onKeyDown(int key,KeyEvent e){
             int d=key==KeyEvent.KEYCODE_DPAD_RIGHT||key==KeyEvent.KEYCODE_DPAD_UP?5

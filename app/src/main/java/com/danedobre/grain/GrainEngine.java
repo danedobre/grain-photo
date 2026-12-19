@@ -18,7 +18,9 @@ public final class GrainEngine {
         for (int i=0;i<pixels.length;i++) {
             int p=pixels[i];
             int bx=(i%w)/size, by=(i/w)/size;
-            double n=noise[Math.min(noise.length-1, by*bw+bx)];
+            double lum=(0.299*((p>>16)&255)+0.587*((p>>8)&255)+0.114*(p&255))/255.0;
+            double protect=1.0-0.6*lum*lum; // film-like: grain lives in shadows/mids, highlights protected
+            double n=noise[Math.min(noise.length-1, by*bw+bx)]*protect;
             int r=clamp(((p>>16)&255)+n), g=clamp(((p>>8)&255)+n), b=clamp((p&255)+n);
             out[i]=(p&0xFF000000)|(r<<16)|(g<<8)|b;
         }

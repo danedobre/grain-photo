@@ -2,7 +2,7 @@
 
 One photo. One slider. Film grain.
 
-Pick a photo, choose Fine / Medium / Coarse grain, slide intensity from a little to a lot, save or share. That's all.
+Pick a photo, choose Fine / Medium / Coarse (or Subtle / Classic / Heavy), slide the big intensity slider, hold to compare, save full-res or share. That's all.
 
 - No ads, no subscription, no account
 - Works offline, photos never leave your device

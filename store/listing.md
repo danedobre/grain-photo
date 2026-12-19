@@ -1,7 +1,7 @@
 # Play Store listing — Grain
 
 **App name:** Grain — Film Grain Filter
-**Short description (80 chars):** Pick a photo, add film grain, save. One slider. No ads, no account.
+**Short description (80 chars):** Film grain in seconds. One slider. No ads, no account, no watermark.
 **Category:** Photography
 **Price:** Free (or $0.99 to match reference; decide before publish — Play price can be changed, free-to-paid cannot)
 
@@ -10,10 +10,11 @@ Grain does one thing, well.
 
 Pick a photo. Choose Fine, Medium or Coarse grain. Slide from a little to a lot. Save or share. Done.
 
-- Three grain sizes: Fine, Medium, Coarse
-- One intensity slider at the bottom
-- Shuffle for a fresh grain pattern
-- Save to your gallery or share instantly
+- Three grain sizes: Fine, Medium, Coarse, plus Subtle/Classic/Heavy presets
+- One big smooth intensity slider, hold photo to compare the original
+- Film-like grain: lives in shadows and midtones, highlights protected
+- Shuffle for a fresh grain pattern, remembers your last settings
+- Full-resolution save to your gallery or share instantly, no watermark
 - No ads. No subscription. No account.
 - Works offline. Your photos never leave your device.
 

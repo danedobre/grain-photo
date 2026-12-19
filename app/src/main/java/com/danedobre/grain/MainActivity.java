@@ -191,6 +191,9 @@ public class MainActivity extends Activity {
         try(InputStream in=getContentResolver().openInputStream(uri)){bmp=BitmapFactory.decodeStream(in,null,opts);}
         if(bmp==null)throw new IOException("decode");
         bmp=scale(bmp,maxDim);
+        long pxCount=(long)bmp.getWidth()*bmp.getHeight();
+        if(pxCount>12000000L){double r=Math.sqrt(12000000.0/pxCount);
+            bmp=Bitmap.createScaledBitmap(bmp,Math.max(1,(int)(bmp.getWidth()*r)),Math.max(1,(int)(bmp.getHeight()*r)),true);}
         if(rot!=0||flipH||flipV){Matrix m=new Matrix();
             if(flipH)m.postScale(-1,1); if(flipV)m.postScale(1,-1); if(rot!=0)m.postRotate(rot);
             bmp=Bitmap.createBitmap(bmp,0,0,bmp.getWidth(),bmp.getHeight(),m,true);}
@@ -254,7 +257,8 @@ public class MainActivity extends Activity {
                 v.put(MediaStore.Images.Media.DATA,f.getAbsolutePath());
                 uri=getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,v);
                 if(uri==null){MediaScannerConnection.scanFile(this,new String[]{f.getAbsolutePath()},new String[]{"image/jpeg"},null);
-                    throw new IOException("insert");}
+                    if(share)throw new IOException("insert");
+                    uri=Uri.parse("content://media/external/images/media");}
             }
             Uri outUri=uri;
             ui.post(()->{haptic();
